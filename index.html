@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vetrata — Light Atelier</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="inmenu">
+<canvas id="cv"></canvas>
+<div id="loading"><div class="lt" data-i18n="loading">Turning on the light…</div></div>
+
+<div id="hud">
+  <div id="brand">VETRATA</div><div id="mode"></div><div class="spacer"></div>
+  <button class="btn" id="b-scene" data-i18n="b.scene">Saves</button>
+  <button class="btn" id="b-atelier" data-i18n="b.atelier">Windows</button>
+  <button class="btn" id="b-photo" data-i18n="b.photo">Photo</button>
+  <button class="btn" id="b-help" data-i18n-title="m.help">?</button>
+  <button class="btn" id="b-mute">🔊</button>
+  <button class="btn" id="b-lang">EN</button>
+  <button class="btn" id="b-menu" data-i18n="b.menu">Menu</button>
+</div>
+<div id="hint"></div>
+<div id="toast" hidden></div>
+
+<div id="side">
+  <div class="lbl" data-i18n="lbl.objs">Glass</div>
+  <div id="types"></div>
+  <div class="lbl" data-i18n="lbl.tint">Glass tint</div>
+  <div id="tints"></div>
+  <div id="objbar" hidden>
+    <div class="lbl" data-i18n="lbl.sel">Selected (hold to repeat)</div>
+    <div class="row2">
+      <button class="tool" data-a="rl" title="Q">⟲</button><button class="tool" data-a="rr" title="E">⟳</button>
+      <button class="tool" data-a="sm" title="-">−</button><button class="tool" data-a="sp" title="+">+</button>
+      <button class="tool" data-a="up" title="R">▲</button><button class="tool" data-a="dn" title="F">▼</button>
+      <button class="tool" data-a="rst" title="Reset tilt">⊙</button><button class="tool" data-a="del" title="Canc">🗑</button>
+    </div>
+  </div>
+</div>
+
+<div id="chal" hidden>
+  <div id="chal-name"></div>
+  <p id="chal-brief"></p>
+  <ul id="chal-reqs"></ul>
+  <div id="chal-bonus"></div>
+  <button class="btn primary" id="b-deliver" data-i18n="b.deliver">Deliver</button>
+</div>
+
+<div id="bottom">
+  <label><span data-i18n="lbl.time">Time</span> <input id="time" type="range" min="0" max="24" step="0.05" value="17"><b id="time-l">17:00</b> <i id="time-lock" hidden title="">🔒</i></label>
+  <label><span data-i18n="lbl.az">Direction</span> <input id="az" type="range" min="-70" max="70" step="1" value="0"><b id="az-l">0°</b></label>
+  <label class="chk"><input id="rays" type="checkbox" checked> <span data-i18n="lbl.rays">Rays</span></label>
+  <label class="chk" data-i18n-title="disp.tip"><input id="disp" type="checkbox" checked> <span data-i18n="lbl.disp">Spectrum ×3</span></label>
+</div>
+
+<button class="btn" id="b-exitphoto">✕</button>
+<button class="btn primary" id="b-shot" data-i18n="b.shot">Save photo</button>
+
+<div id="atelier" hidden>
+  <div class="ed-col"><canvas id="ed" width="384" height="768"></canvas><button id="ed-zoom" class="btn small" title="Zoom">⤢</button></div>
+  <div class="ed-ctl">
+    <div class="ed-head"><div class="sec" data-i18n="ed.editing">Editing</div><div id="slots" class="row2"></div></div>
+    <div class="tabs" role="tablist">
+      <button class="tab sel" data-tab="glass" data-i18n="tab.glass">Glass</button>
+      <button class="tab" data-tab="win" data-i18n="tab.win">Window</button>
+      <button class="tab" data-tab="room" data-i18n="tab.room">Room</button>
+    </div>
+    <section class="tabp" data-p="glass">
+      <div class="sec" data-i18n="sec.tool">Tool</div>
+      <div id="edtools" class="row2"></div>
+      <p class="note" id="tool-hint"></p>
+      <div class="sec" data-i18n="sec.color">Colour</div>
+      <div id="edpal"></div>
+      <div class="sec" data-i18n="sec.style">Style</div>
+      <label class="fld"><span><span data-i18n="lbl.lead">Lead</span></span><input id="lead" type="range" min="0" max="1" step="0.02"></label>
+      <label class="fld"><span data-i18n="lbl.mask">Shape</span><select id="mask"></select></label>
+      <div class="sec" data-i18n="sec.pre">Start from a preset</div>
+      <div id="edpre" class="row2"></div>
+      <div class="sec" data-i18n="sec.img">From an image</div>
+      <div class="row2"><button class="btn small" id="b-img" data-i18n="img.load">Load image…</button><input id="img-file" type="file" accept="image/*" hidden></div>
+      <label class="fld"><span><span data-i18n="img.pieces">Pieces</span> <b id="img-nl">60</b></span><input id="img-n" type="range" min="12" max="140" step="2" value="60"></label>
+      <p class="note" data-i18n="img.note"></p>
+      <div class="sec" data-i18n="sec.edit">Edit</div>
+      <div class="row2"><button class="btn small" id="b-undoshape" data-i18n="ed.undo">Undo shape</button><button class="btn small" id="b-clrseeds" data-i18n="ed.clr">Clear cells</button><button class="btn small" id="b-copy" data-i18n="ed.copy">Copy to all</button></div>
+    </section>
+    <section class="tabp" data-p="win" hidden>
+      <div class="sec"><span data-i18n="sec.wcount">Windows</span> <b id="wcount"></b></div>
+      <div class="row2"><button class="btn small" id="b-wadd" data-i18n="ed.wadd">+ Window</button><button class="btn small" id="b-wdel" data-i18n="ed.wdel">− Window</button></div>
+      <div class="sec" data-i18n="sec.wall">All windows</div>
+      <label class="fld"><span><span data-i18n="lbl.aww">Width (all)</span> <b id="aww-l"></b></span><input id="aww" type="range" min="1.2" max="8" step="0.1"></label>
+      <label class="fld"><span><span data-i18n="lbl.awh">Height (all)</span> <b id="awh-l"></b></span><input id="awh" type="range" min="1.5" max="8.7" step="0.1"></label>
+      <div class="row2"><button class="btn small" id="b-wdist" data-i18n="ed.wdist">Distribute on rows</button></div>
+      <div class="sec" data-i18n="sec.wsel">Selected window</div>
+      <label class="fld"><span><span data-i18n="lbl.ww">Width</span> <b id="ww-l"></b></span><input id="ww" type="range" min="1.2" max="8" step="0.1"></label>
+      <label class="fld"><span><span data-i18n="lbl.wh">Height</span> <b id="wh-l"></b></span><input id="wh" type="range" min="1.5" max="8.7" step="0.1"></label>
+      <label class="fld"><span><span data-i18n="lbl.wrow">Row</span> <b id="wrow-l">1</b></span><input id="wrow" type="range" min="0" max="3" step="1"></label>
+      <p class="note" id="win-hint" data-i18n="ed.hint.win">Windows are laid out automatically along each row; rows stack upward. Pick a window above to resize it.</p>
+    </section>
+    <section class="tabp" data-p="room" hidden>
+      <div class="sec" data-i18n="sec.size">Size</div>
+      <label class="fld"><span><span data-i18n="lbl.rw">Width</span> <b id="rw-l"></b></span><input id="rw" type="range" min="10" max="60" step="0.5"></label>
+      <label class="fld"><span><span data-i18n="lbl.rd">Depth</span> <b id="rd-l"></b></span><input id="rd" type="range" min="10" max="60" step="0.5"></label>
+      <label class="fld"><span><span data-i18n="lbl.rh">Height</span> <b id="rh-l"></b></span><input id="rh" type="range" min="7" max="36" step="0.5"></label>
+      <div class="sec" data-i18n="sec.roof">Glass roof</div>
+      <label class="fld chk"><input id="roof-on" type="checkbox"><span data-i18n="lbl.roofon">Add a stained-glass roof</span></label>
+      <label class="fld"><span><span data-i18n="lbl.rc">Panels across</span> <b id="roof-cl">2</b></span><input id="roof-c" type="range" min="1" max="4" step="1"></label>
+      <label class="fld"><span><span data-i18n="lbl.rr">Panels deep</span> <b id="roof-rl">2</b></span><input id="roof-r" type="range" min="1" max="4" step="1"></label>
+      <p class="note" data-i18n="ed.hint.room">Roof panels appear as "Roof 1–4" in the list above: pick one to design it.</p>
+    </section>
+    <div class="ed-foot"><button class="btn small primary" id="ed-close" data-i18n="ed.close">Close</button></div>
+  </div>
+</div>
+
+<div id="scene" class="overlay" hidden>
+  <div class="panel">
+    <h2 data-i18n="sc.title">Save, load, reset</h2>
+    <div id="sc-slots"></div>
+    <div class="row"><button class="btn" id="sc-export" data-i18n="sc.export">Export file</button><button class="btn" id="sc-import" data-i18n="sc.import">Import file</button><input id="sc-file" type="file" accept=".json,application/json" hidden></div>
+    <div class="row"><button class="btn" id="sc-reset" data-i18n="sc.reset">Reset room</button></div>
+    <p class="note" data-i18n="sc.note">The room (windows, glass, objects, time) is also saved automatically in this browser.</p>
+    <button class="btn primary" id="sc-close" data-i18n="help.close">Close</button>
+  </div>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="panel wide">
+    <h1 data-i18n="title">VETRATA</h1>
+    <p class="tag" data-i18n="tag">Light atelier — design stained glass, place glass and water, bring in the right light.</p>
+    <div id="levels"></div>
+    <div class="row"><button class="btn primary" id="m-studio" data-i18n="m.studio">Free studio</button><button class="btn" id="m-help" data-i18n="m.help">How to play</button></div>
+    <p class="credits" data-i18n="credits">Built with three.js (MIT). Generative music and stained glass created in real time. No data leaves your browser.</p>
+  </div>
+</div>
+
+<div id="help" class="overlay" hidden>
+  <div class="panel">
+    <h2 data-i18n="help.t">How to play</h2>
+    <ol id="help-list"><li data-i18n="help.1">Light enters through the three windows at the back and projects onto the floor and walls: the colours you see are the glass colours.</li><li data-i18n="help.2">Atelier (V): each window is made of pieces. Paint, move points, add or remove pieces, change lead and shape, or start from a preset.</li><li data-i18n="help.3">Place spheres, gems, panes, prisms, lenses and water (1-6). Every glass tints and focuses light: pick the tint at the bottom left.</li><li data-i18n="help.4">Move Time and Direction to shift the beams. Mouse: left orbit/place/move, right pan, wheel zoom. Touch: one finger orbits, two fingers pinch to zoom and pan, tap the floor to place.</li><li data-i18n="help.5">Commissions: meet every requirement, then deliver. Extra stars reward bonus goals.</li><li data-i18n="help.6">Photo mode (P) hides the interface and saves a PNG. The "RTX" look is physical glass, volumetric rays and bloom — not hardware ray tracing.</li></ol>
+    <button class="btn primary" id="help-close" data-i18n="help.close">Close</button>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="panel">
+    <h2 id="res-title"></h2>
+    <div id="res-stars"></div>
+    <p id="res-sub"></p>
+    <div class="row">
+      <button class="btn primary" id="b-next" data-i18n="b.next">Next</button>
+      <button class="btn" id="b-res-photo" data-i18n="b.photomode">Photo mode</button>
+      <button class="btn" id="b-retry" data-i18n="b.retry">Retry</button>
+      <button class="btn" id="b-res-menu" data-i18n="b.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

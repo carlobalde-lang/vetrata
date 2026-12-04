@@ -1,0 +1,40 @@
+// Commissioni a puzzle. Ogni livello ha una sua idea:
+//  tgt = anelli di luce sul pavimento (h: tinta | 'any' | 'dark'; t: ora del sole in cui devono essere accesi)
+//  timeFree = il cursore dell'ora e' libero (il sole si sposta e la stessa vetrata proietta in punti diversi)
+export const CHALLENGES = [
+  // 1 - tutorial: tre anelli, due gia' accesi, uno da ridipingere
+  { id: 'raggio', time: 6.4, seed: 101, start: ['mosaic', 'shards', 'floral'], objs: [],
+    targets: [{ h: 'green', x: -1.2, z: -2.5, r: 0.55 }, { h: 'gold', x: -5.75, z: -2.5, r: 0.4 }, { h: 'blue', x: -4.7, z: -1, r: 0.55 }],
+    req: [{ k: 'tgt', min: 3 }], bonus: [{ k: 'cov', min: 28 }, { k: 'hues', min: 5 }] },
+  // 2 - ripitturare i vetri
+  { id: 'semaforo', time: 10, seed: 707, start: ['shards', 'mosaic', 'shards'], objs: [],
+    targets: [{ h: 'red', x: -4.5, z: -3, r: 0.6 }, { h: 'gold', x: 0, z: -4, r: 0.6 }, { h: 'green', x: 4.5, z: -2.5, r: 0.6 }],
+    req: [{ k: 'tgt', min: 3 }], bonus: [{ k: 'cov', max: 16 }, { k: 'objcnt', max: 0 }] },
+  // 3 - il sole si muove: ogni anello vale solo alla sua ora
+  { id: 'meridiana', time: 12, timeFree: true, seed: 1001, start: ['shards', 'shards', 'shards'], objs: [],
+    targets: [{ h: 'gold', x: -1, z: -5.5, r: 0.55, t: 12 }, { h: 'blue', x: -5.8, z: -5.2, r: 0.55, t: 12 },
+      { h: 'gold', x: 0, z: 1, r: 0.55, t: 8 }, { h: 'violet', x: -1.5, z: 1, r: 0.55, t: 8 },
+      { h: 'green', x: -4, z: -3, r: 0.55, t: 16 }, { h: 'red', x: 5, z: -1.5, r: 0.55, t: 16 }],
+    req: [{ k: 'tgt', min: 6 }], bonus: [{ k: 'objcnt', max: 0 }, { k: 'hues', min: 5 }] },
+  // 4 - tenere al buio la reliquia
+  { id: 'reliquia', time: 10, seed: 808, start: ['rose', 'mosaic', 'rose'], objs: [],
+    targets: [{ h: 'dark', x: 0, z: -3.5, r: 0.7 }, { h: 'gold', x: -4.5, z: -3.5, r: 0.6 }, { h: 'blue', x: 4.5, z: -4.5, r: 0.6 }, { h: 'red', x: 0, z: -5.5, r: 0.6 }],
+    req: [{ k: 'tgt', min: 4 }], bonus: [{ k: 'hues', min: 4 }, { k: 'objcnt', max: 1 }] },
+  // 5 - notte: luce fredda, anelli freddi e due vetri posati
+  { id: 'notte', time: 23, seed: 202, start: ['floral', 'mosaic', 'shards'], objs: [],
+    targets: [{ h: 'blue', x: 0, z: -0.5, r: 0.55 }, { h: 'violet', x: -5.2, z: -6, r: 0.55 }, { h: 'cyan', x: -5.8, z: -4, r: 0.5 }, { h: 'cyan', x: 5.3, z: -2.5, r: 0.5 }],
+    req: [{ k: 'tgt', min: 4 }, { k: 'objcnt', min: 2 }], bonus: [{ k: 'cov', min: 22 }, { k: 'blue', min: 40 }] },
+  // 6 - sei tinte, sei note
+  { id: 'sinfonia', time: 9.5, seed: 909, start: ['shards', 'shards', 'mosaic'], objs: [],
+    targets: [{ h: 'violet', x: -4.5, z: -5, r: 0.55 }, { h: 'red', x: -5.5, z: -3, r: 0.55 }, { h: 'green', x: -1, z: -5.5, r: 0.55 }, { h: 'blue', x: -1, z: -3.5, r: 0.55 }, { h: 'cyan', x: 4.5, z: -1, r: 0.55 }, { h: 'gold', x: -6, z: -1.5, r: 0.55 }],
+    req: [{ k: 'tgt', min: 6 }], bonus: [{ k: 'cov', min: 30 }, { k: 'objcnt', max: 0 }] },
+  // 7 - cattedrale: tanta luce e cinque anelli
+  { id: 'cattedrale', time: 9, seed: 505, start: ['rose', 'mosaic', 'rose'], objs: [],
+    targets: [{ h: 'red', x: -0.5, z: -5.5, r: 0.55 }, { h: 'green', x: -4.2, z: -3, r: 0.55 }, { h: 'blue', x: -0.8, z: 1.5, r: 0.55 }, { h: 'gold', x: 4.5, z: -1, r: 0.55 }, { h: 'violet', x: 3.8, z: -2.5, r: 0.55 }],
+    req: [{ k: 'tgt', min: 5 }, { k: 'cov', min: 25 }], bonus: [{ k: 'hues', min: 7 }, { k: 'cov', min: 32 }] },
+  // 8 - finale: sole in movimento e una reliquia che deve restare al buio a mezzogiorno
+  { id: 'eclissi', time: 12, timeFree: true, seed: 1313, start: ['rose', 'shards', 'mosaic'], objs: [],
+    targets: [{ h: 'dark', x: 0, z: -5, r: 0.55, t: 12 }, { h: 'gold', x: -5.3, z: -5, r: 0.55, t: 12 }, { h: 'red', x: 5.5, z: -5, r: 0.55, t: 12 },
+      { h: 'blue', x: -5.5, z: -1.5, r: 0.55, t: 16 }, { h: 'cyan', x: 5.6, z: -1.5, r: 0.55, t: 16 }, { h: 'violet', x: 0, z: 1, r: 0.55, t: 8 }],
+    req: [{ k: 'tgt', min: 6 }], bonus: [{ k: 'objcnt', max: 0 }, { k: 'hues', min: 6 }] }
+];
