@@ -1,5 +1,5 @@
 # VETRATA — Light Atelier (OpenGame Game Jam)
-3D sandbox puzzle about stained glass and light. Design stained-glass windows (Voronoi pieces + lead lines), place glass spheres, gems, panes, prisms, lenses and water, and move the sun to shape the coloured light on the floor. 6 commissions with measurable light goals and bonus stars, a free studio, and a photo mode that saves PNGs.
+3D sandbox puzzle about stained glass and light. Design stained-glass windows (Voronoi pieces + lead lines), place glass spheres, gems, panes, prisms, lenses and water, and move the sun to shape the coloured light on the floor. 12 commissions with measurable light goals and bonus stars, a free studio, and a photo mode that saves PNGs.
 
 Run: open `index.html` (static files, works from file://). Mouse + keyboard on desktop; touch (tap, one-finger orbit, pinch) on mobile.
 Controls: click floor = place · drag object = move · select object for rotate/scale/delete buttons (or Q/E, +/-, Del) · V = windows atelier · P = photo mode · H = help · G = god rays.
@@ -30,7 +30,13 @@ The "Saves" button in the top bar (Free studio only) opens a panel with 3 browse
 In the atelier (Glass tab, "From an image"): Load image… (or drop a picture on the editor) turns a photo into a window design. The picture is cropped to the window's proportions, levels and colour are boosted, Voronoi pieces are packed more densely where the image has edges and detail, and each piece takes the nearest glass colour of the palette from the average colour of its cell. The "Pieces" slider (12–140) re-generates the current window; afterwards it can be edited like any other design (Lead, Shape, Paint, Move…).
 
 
-## Light targets and the 8 commissions
+## Light targets and the 12 commissions
 Rings on the floor are the core of the commissions. A ring counts as lit when at least 60% of its sample points receive light of its hue (red, gold, green, cyan, blue, violet; "any" accepts any light). A ring with an X (`dark`) is a relic that must stay dark (92% of its points unlit). A ring with a time (`t`) is evaluated with the sun at that hour, whatever the slider says; those commissions leave the time slider free (`timeFree`) and label the rings with their hour. Lit rings get a light column and play a bell note. Requirement `tgt` = number of satisfied rings; bonuses can cap coverage (`cov` max) or object count (`objcnt` max).
-1 First ray (3 rings, tutorial) · 2 Traffic light (repaint glass) · 3 Sundial (rings at 8, 12 and 16: the sun moves, the window doesn't) · 4 Relic (keep a ring dark) · 5 Blue night (cold rings + placed glass) · 6 Symphony (six hues) · 7 Cathedral (five rings + lots of light) · 8 Eclipse (finale: three hours and a dark relic).
+1 First ray (3 rings, tutorial) · 2 Traffic light (repaint glass) · 3 Sundial (rings at 8, 12 and 16: the sun moves, the window doesn't) · 4 Relic (keep a ring dark) · 5 Blue night (cold rings + placed glass) · 6 Symphony (six hues) · 7 Cathedral (five rings + lots of light) · 8 Eclipse (finale: three hours and a dark relic). 9 Rainbow (six hues in an arc) · 10 Relics (three dark relics, needs Black glass) · 11 Clock face (five hours, two rings share one window) · 12 Precision light (five rings with under 12% of the floor lit).
+The dark relics are drawn in 3D: a stone pedestal with a glowing relic that dims and flickers when sunlight reaches it.
+Every commission was checked with an automatic solver that paints the windows for each ring and runs the game's own evaluation; each starts with at most one ring already lit.
 Targets are defined in `src/challenges.js` (`targets: [{ h, x, z, r, t? }]`).
+
+
+## Black glass, undo, time field
+`Black` (last colour) is opaque glass: it lets no light through, so it is the way to make dark zones (erasing a cell does not work: neighbouring cells grow into the gap). Undo / Redo (buttons, Ctrl+Z / Ctrl+Y) revert any edit to glass, windows, room and objects (time and direction are not part of the history). The time slider has a typed HH:MM field and -1h/+1h buttons.
