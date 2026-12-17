@@ -815,6 +815,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down.moved = true;
   if (gdrag) { setPtr(e); gizmoMove(e); return; }
   if (!down && e.pointerType === 'mouse') gizmoHover(e);
+  if (!down && e.pointerType === 'mouse' && !hot && !$('#atelier').hidden) { setPtr(e); canvas.style.cursor = ray.intersectObjects(winMeshes.filter(m => m.visible), false).length ? 'pointer' : ''; }
   if (drag) { setPtr(e); if (ray.ray.intersectPlane(plane, hit)) { drag.o.x = clamp(hit.x + drag.dx, -limX(), limX()); drag.o.z = clamp(hit.z + drag.dz, -limZ(), limZ()); syncObj(drag.o); select(drag.o); lightDirty = true; } }
 });
 canvas.addEventListener('pointerup', (e) => {
@@ -823,6 +824,13 @@ canvas.addEventListener('pointerup', (e) => {
   if (drag) { drag = null; saveStudioSoon(); down = null; return; }
   if (down && !down.moved && down.btn === 0 && $('#menu').hidden && !document.body.classList.contains('photo')) {
     setPtr(e);
+    if (!$('#atelier').hidden) { // con le vetrate aperte, un clic su una finestra (o su un pannello del tetto) la seleziona per la modifica
+      const hw = ray.intersectObjects([...winMeshes.filter(m => m.visible), ...roofMeshes.filter(m => m.visible)], false)[0], fl = ray.ray.intersectPlane(plane, new THREE.Vector3());
+      if (hw && (!fl || hw.distance < fl.distanceTo(ray.ray.origin))) {
+        const wi = winMeshes.indexOf(hw.object); if (wi >= 0) { ed.win = wi; ed.slot = wi % WD; } else ed.slot = ROOF0 + (roofMeshes.indexOf(hw.object) % 4);
+        markSlot(); drawEditor(false); A.click(); down = null; return;
+      }
+    }
     if (ray.ray.intersectPlane(plane, hit) && Math.abs(hit.x) < limX() + 0.2 && Math.abs(hit.z) < limZ() + 0.2) {
       const o = addObj(tool, hit.x, hit.z, tint, Math.random() * 6.28); if (o) { select(o); A.place(); saveStudioSoon(); } else toast(t('toast.max'));
     } else select(null);
