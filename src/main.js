@@ -585,12 +585,12 @@ function startChal(id) {
   applyTime(chal.time, 0);
   enterGame(); $('#chal').hidden = false; $('#chal-name').textContent = t('ch.' + chal.id); $('#chal-brief').textContent = t('chb.' + chal.id);
   $('#mode').textContent = t('ch.' + chal.id);
-  setHint(t('hint.chal')); lightDirty = true; metrics = computeMetrics(); renderChal(); updateTimeLabel();
+  setHint(t('hint.chal')); lightDirty = true; metrics = computeMetrics(); renderChal(); updateTimeLabel(); resetHist();
 }
 function startStudio() {
   mode = 'studio'; chal = null; setTargets([]); $('#chal').hidden = true; $('#time').disabled = false; $('#time-lock').hidden = true;
   if (save.studio) { try { loadStudio(save.studio); } catch (e) { } } else { setDefaultScene(); }
-  enterGame(); $('#mode').textContent = t('studio'); setHint(t('hint.studio')); updateTimeLabel();
+  enterGame(); $('#mode').textContent = t('studio'); setHint(t('hint.studio')); updateTimeLabel(); resetHist();
 }
 function setDefaultScene() {
   Object.assign(room, { w: 16, d: 16, h: 10.5 }); Object.assign(roof, { on: false, cols: 2, rows: 2 }); wins = DEF(); applyWins();
@@ -612,6 +612,45 @@ let saveT = 0; function saveStudioSoon() { if (mode !== 'studio') return; clearT
 
 // ---------- salva / carica / reimposta la stanza (studio libero) ----------
 function afterLoadScene() { select(null); ed.slot = 0; if (!$('#atelier').hidden) { buildAtelierUI(); markSlot(); drawEditor(false); } updateTimeLabel(); lightDirty = true; }
+// ---------- annulla / ripeti: qualsiasi modifica a vetri, finestre, stanza e oggetti (ora e direzione restano com'e') ----------
+const hist = { undo: [], redo: [], cur: null, pend: null, busy: false };
+function histSnap(prev) {
+  const s = studioState(), d = s.designs.map((x, i) => { const j = JSON.stringify(x); return prev && prev.d[i] === j ? prev.d[i] : j; });
+  const r = JSON.stringify({ ...s, designs: 0, time: 0, az: 0 });
+  return { d, r: prev && prev.r === r ? prev.r : r };
+}
+const histSame = (a, b) => a.r === b.r && a.d.length === b.d.length && a.d.every((x, i) => x === b.d[i]);
+function updateHistUI() { ['#b-undo', '#b-undo2'].forEach(q => $(q).disabled = !hist.undo.length); ['#b-redo', '#b-redo2'].forEach(q => $(q).disabled = !hist.redo.length); }
+function resetHist() { hist.cur = histSnap(); hist.undo = []; hist.redo = []; hist.pend = null; updateHistUI(); }
+function histCommit(s) { hist.undo.push(hist.cur); if (hist.undo.length > 80) hist.undo.shift(); hist.cur = s; hist.redo = []; hist.pend = null; updateHistUI(); }
+function histFlush() { if (!hist.cur) return; const s = histSnap(hist.cur); if (!histSame(s, hist.cur)) histCommit(s); hist.pend = null; }
+setInterval(() => {
+  if (hist.busy || !hist.cur || edDown || drag || gdrag || document.body.classList.contains('inmenu') || document.body.classList.contains('photo')) return;
+  const s = histSnap(hist.cur);
+  if (histSame(s, hist.cur)) { hist.pend = null; return; }
+  if (hist.pend && histSame(s, hist.pend)) histCommit(s); else hist.pend = s;
+}, 250);
+function histApply(snap) {
+  hist.busy = true;
+  try {
+    const s = { ...JSON.parse(snap.r), designs: snap.d.map(x => JSON.parse(x)) };
+    Object.assign(room, { w: s.room[0], d: s.room[1], h: s.room[2] }); Object.assign(roof, { on: !!s.roof[0], cols: s.roof[1], rows: s.roof[2] });
+    wins = s.wins.slice(0, WLIM).map(w => ({ w: w[0], h: w[1], row: w[2] || 0 })); applyWins();
+    s.designs.forEach((d, k) => { if (k < SLOTS && JSON.stringify(designs[k]) !== snap.d[k]) { designs[k] = d; paintAtlas(k, false); } });
+    clearObjs(); s.objs.forEach(o => addObj(...o)); select(null); lightDirty = true;
+    if (!$('#atelier').hidden) { buildAtelierUI(); markSlot(); drawEditor(false); }
+    hist.cur = histSnap(snap); hist.pend = null;
+    if (mode === 'studio') saveStudioSoon();
+  } finally { hist.busy = false; }
+}
+function histMove(from, to) { if (edDown || drag || gdrag) return; histFlush(); if (!hist[from].length) return; hist[to].push(hist.cur); const snap = hist[from].pop(); histApply(snap); updateHistUI(); A.remove(); }
+const doUndo = () => histMove('undo', 'redo'), doRedo = () => histMove('redo', 'undo');
+['#b-undo', '#b-undo2'].forEach(q => $(q).onclick = doUndo); ['#b-redo', '#b-redo2'].forEach(q => $(q).onclick = doRedo);
+addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); doUndo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); doRedo(); }
+});
 function stateCopy() { return JSON.parse(JSON.stringify(studioState())); }
 function renderScene() {
   const box = $('#sc-slots'); box.innerHTML = ''; save.slots = save.slots || [null, null, null];
@@ -947,7 +986,6 @@ $('#lead').addEventListener('change', () => drawEditor(false));
 $('#mask').addEventListener('change', () => { designs[ed.slot].mask = $('#mask').value; drawEditor(false); });
 $('#b-copy').onclick = () => { const d = JSON.parse(JSON.stringify(designs[ed.slot])); wins.forEach((_, i) => { if (i < WD && i !== ed.slot) { designs[i] = JSON.parse(JSON.stringify(d)); paintAtlas(i, false); } }); toast(t('toast.copied')); A.place(); saveStudioSoon(); };
 $('#b-clrseeds').onclick = () => { const d = designs[ed.slot]; d.seeds = []; drawEditor(false); A.remove(); saveStudioSoon(); };
-$('#b-undoshape').onclick = () => { const d = designs[ed.slot]; if (d.shapes && d.shapes.length) { d.shapes.pop(); drawEditor(false); A.remove(); saveStudioSoon(); } };
 const cw = () => (ed.slot < ROOF0 ? wins[ed.win] : null);
 function winChanged() { clearTimeout(edT); edT = setTimeout(() => drawEditor(false), 260);  $('#ww-l').textContent = wins[ed.win].w.toFixed(1); $('#wh-l').textContent = wins[ed.win].h.toFixed(1); applyWins(); markSlot(); drawEditor(true); lightDirty = true; saveStudioSoon(); }
 $('#ww').addEventListener('input', () => { if (!cw()) return; wins[ed.win].w = +$('#ww').value; winChanged(); });

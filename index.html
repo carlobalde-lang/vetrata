@@ -50,6 +50,7 @@
 <div id="bottom">
   <label><span data-i18n="lbl.time">Time</span> <input id="time" type="range" min="0" max="24" step="0.05" value="17"><button type="button" class="tbtn" id="t-dec" title="−1 h">−1h</button><input id="time-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="5" value="17:00" aria-label="Time (HH:MM)"><button type="button" class="tbtn" id="t-inc" title="+1 h">+1h</button> <i id="time-lock" hidden title="">🔒</i></label>
   <label><span data-i18n="lbl.az">Direction</span> <input id="az" type="range" min="-70" max="70" step="1" value="0"><b id="az-l">0°</b></label>
+  <span class="hist"><button type="button" class="tbtn undo-btn" id="b-undo" title="Ctrl+Z">↶ <span data-i18n="b.undo">Undo</span></button><button type="button" class="tbtn" id="b-redo" title="Ctrl+Y">↷ <span data-i18n="b.redo">Redo</span></button></span>
   <label class="chk"><input id="rays" type="checkbox" checked> <span data-i18n="lbl.rays">Rays</span></label>
   <label class="chk" data-i18n-title="disp.tip"><input id="disp" type="checkbox" checked> <span data-i18n="lbl.disp">Spectrum ×3</span></label>
 </div>
@@ -82,7 +83,7 @@
       <label class="fld"><span><span data-i18n="img.pieces">Pieces</span> <b id="img-nl">60</b></span><input id="img-n" type="range" min="12" max="140" step="2" value="60"></label>
       <p class="note" data-i18n="img.note"></p>
       <div class="sec" data-i18n="sec.edit">Edit</div>
-      <div class="row2"><button class="btn small" id="b-undoshape" data-i18n="ed.undo">Undo shape</button><button class="btn small" id="b-clrseeds" data-i18n="ed.clr">Clear cells</button><button class="btn small" id="b-copy" data-i18n="ed.copy">Copy to all</button></div>
+      <div class="row2"><button class="btn small" id="b-clrseeds" data-i18n="ed.clr">Clear cells</button><button class="btn small" id="b-copy" data-i18n="ed.copy">Copy to all</button></div>
     </section>
     <section class="tabp" data-p="win" hidden>
       <div class="sec"><span data-i18n="sec.wcount">Windows</span> <b id="wcount"></b></div>
@@ -108,7 +109,7 @@
       <label class="fld"><span><span data-i18n="lbl.rr">Panels deep</span> <b id="roof-rl">2</b></span><input id="roof-r" type="range" min="1" max="4" step="1"></label>
       <p class="note" data-i18n="ed.hint.room">Roof panels appear as "Roof 1–4" in the list above: pick one to design it.</p>
     </section>
-    <div class="ed-foot"><button class="btn small primary" id="ed-close" data-i18n="ed.close">Close</button></div>
+    <div class="ed-foot"><button class="btn small primary undo-btn" id="b-undo2" title="Ctrl+Z">↶ <span data-i18n="b.undo">Undo</span></button><button class="btn small" id="b-redo2" title="Ctrl+Y">↷ <span data-i18n="b.redo">Redo</span></button><button class="btn small primary" id="ed-close" data-i18n="ed.close">Close</button></div>
   </div>
 </div>
 

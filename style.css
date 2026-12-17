@@ -152,3 +152,8 @@ body.edbig #bottom { display:none !important; }
 #bottom .tbtn:hover:not(:disabled) { border-color:var(--acc); }
 #bottom #time-t { width:52px; font:inherit; font-variant-numeric:tabular-nums; text-align:center; background:#1b1715; color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:3px 4px; }
 #bottom #time-t:focus { outline:none; border-color:var(--acc); }
+
+#bottom .hist { display:flex; gap:6px; }
+#bottom .undo-btn:not(:disabled) { border-color:var(--acc); }
+#bottom .tbtn:disabled, .btn:disabled { opacity:.4; cursor:default; }
+.ed-foot { gap:8px; } .ed-foot #b-redo2 { margin-right:auto; }
