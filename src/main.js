@@ -482,6 +482,30 @@ function hueDeg(s) {
 }
 function inHue(hh, n) { const [a, b] = HUEDEF[n]; return hh >= 0 && (a < b ? (hh >= a && hh < b) : (hh >= a || hh < b)); }
 const tgtGroup = new THREE.Group(); scene.add(tgtGroup); tgtGroup.visible = false; let tgts = [];
+function glowTexture() {
+  if (glowTexture.t) return glowTexture.t;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.45)'); g.addColorStop(.6, 'rgba(255,255,255,.1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); return glowTexture.t = new THREE.CanvasTexture(c);
+}
+function makeRelic(grp, r) { // piedistallo di pietra + reliquia che brilla di luce propria (il sole diretto la spegne)
+  const k = r / 0.7, rel = new THREE.Group(); rel.scale.setScalar(k);
+  const stone = new THREE.MeshStandardMaterial({ color: 0x8b8378, roughness: 0.85, metalness: 0.05 });
+  const part = (geo, y) => { const m = new THREE.Mesh(geo, stone); m.position.y = y; rel.add(m); return m; };
+  part(new THREE.CylinderGeometry(0.40, 0.44, 0.10, 8), 0.05);
+  part(new THREE.CylinderGeometry(0.30, 0.34, 0.08, 8), 0.14);
+  part(new THREE.CylinderGeometry(0.20, 0.24, 0.62, 8), 0.49);
+  part(new THREE.CylinderGeometry(0.30, 0.22, 0.10, 8), 0.85);
+  part(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 8), 0.92);
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0).scale(0.8, 1.5, 0.8), new THREE.MeshBasicMaterial({ color: 0xd8ccff, toneMapped: false }));
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.013, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffd98a, toneMapped: false }));
+  const halo2 = halo.clone(); halo2.rotation.x = Math.PI / 2;
+  const orb = new THREE.Group(); orb.add(core, halo, halo2); orb.position.y = 1.28; rel.add(orb);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xb9a8ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  glow.scale.set(2.6, 2.6, 1); glow.position.y = 1.28; rel.add(glow);
+  const light = new THREE.PointLight(0xb9a8ff, 0, 5, 2); light.position.y = 1.3; rel.add(light);
+  grp.add(rel); return { orb, core, glow, light, halo, halo2 };
+}
 function setTargets(list) {
   tgts.forEach(g => { tgtGroup.remove(g.grp); g.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); });
   tgts = (list || []).map(d => {
@@ -495,7 +519,8 @@ function setTargets(list) {
     if (dark) [Math.PI / 4, -Math.PI / 4].forEach(a => { const x = new THREE.Mesh(new THREE.PlaneGeometry(d.r * 1.1, d.r * 0.09).rotateX(-Math.PI / 2), mat(col, 0.8)); x.rotation.y = a; x.position.y = 0.01; grp.add(x); });
     if (d.t != null) { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 8, 128, 48); x.font = 'bold 36px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fff'; const hh = Math.floor(d.t), mm = Math.round((d.t - hh) * 60); x.fillText(String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'), 64, 44);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false })); sp.scale.set(1.5, 0.75, 1); sp.position.y = 0.9; sp.renderOrder = 10; grp.add(sp); }
-    tgtGroup.add(grp); return Object.assign({}, d, { grp, ring, disc, beam, col, dark, score: 0, ok: false, k: 0, armed: false });
+    const relic = dark ? makeRelic(grp, d.r) : null;
+    tgtGroup.add(grp); return Object.assign({}, d, { grp, ring, disc, beam, col, dark, relic, score: 0, ok: false, k: 0, armed: false });
   });
 }
 function evalOneTarget(g, gi) {
@@ -527,6 +552,11 @@ function animTargets(now, dt) {
     g.ring.material.color.setHex(bad ? 0xff3a3a : g.col);
     g.ring.material.opacity = bad ? 0.6 + 0.4 * p : g.ok ? 0.9 + 0.1 * p : 0.8 + 0.2 * Math.sin(now * 0.003 + i);
     g.disc.material.opacity = g.dark ? 0.5 : 0.1 + 0.55 * g.score * g.k + 0.15 * g.score;
+    if (g.relic) { // brilla piano quando e' al buio (ok), si affievolisce e sfarfalla se il sole la raggiunge
+      const R = g.relic, tt = now * 0.001, lit = g.ok ? 1 : 0.22 + 0.1 * Math.sin(now * 0.021) * Math.sin(now * 0.013);
+      R.orb.position.y = 1.28 + 0.06 * Math.sin(tt * 1.8); R.orb.rotation.y = tt * 0.9; R.halo.rotation.z = tt * 1.3; R.halo2.rotation.y = -tt * 1.1;
+      R.glow.material.opacity = (0.55 + 0.15 * p) * lit; R.light.intensity = 1.6 * lit; R.core.material.color.setHex(g.ok ? 0xe6dcff : 0x7a6fa8);
+    }
     g.beam.material.opacity = (g.dark ? 0.05 : 0.07 + g.k * (0.2 + 0.1 * p)) * dim; g.ring.material.opacity *= dim; g.grp.scale.setScalar(1 + 0.04 * g.k * p);
   });
 }

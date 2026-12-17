@@ -21,7 +21,7 @@ export const CHALLENGES = [
     targets: [{ h: 'dark', x: 0, z: -3.5, r: 0.7 }, { h: 'gold', x: -4.5, z: -3.5, r: 0.6 }, { h: 'blue', x: 4.5, z: -4.5, r: 0.6 }, { h: 'red', x: 0, z: -5.5, r: 0.6 }],
     req: [{ k: 'tgt', min: 4 }], bonus: [{ k: 'hues', min: 4 }, { k: 'objcnt', max: 1 }] },
   // 5 - notte: luce fredda, anelli freddi e due vetri posati
-  { id: 'notte', time: 23, seed: 202, start: ['floral', 'mosaic', 'shards'], objs: [],
+  { id: 'notte', time: 23, seed: 203, start: ['floral', 'mosaic', 'shards'], objs: [],
     targets: [{ h: 'blue', x: 0, z: -0.5, r: 0.55 }, { h: 'violet', x: -5.2, z: -6, r: 0.55 }, { h: 'cyan', x: -5.8, z: -4, r: 0.5 }, { h: 'cyan', x: 5.3, z: -2.5, r: 0.5 }],
     req: [{ k: 'tgt', min: 4 }, { k: 'objcnt', min: 2 }], bonus: [{ k: 'cov', min: 22 }, { k: 'blue', min: 40 }] },
   // 6 - sei tinte, sei note
