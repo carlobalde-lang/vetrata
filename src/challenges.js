@@ -13,7 +13,7 @@ export const CHALLENGES = [
   // 3 - il sole si muove: ogni anello vale solo alla sua ora
   { id: 'meridiana', time: 12, timeFree: true, seed: 1001, start: ['shards', 'shards', 'shards'], objs: [],
     targets: [{ h: 'gold', x: -1, z: -5.5, r: 0.55, t: 12 }, { h: 'blue', x: -5.8, z: -5.2, r: 0.55, t: 12 },
-      { h: 'gold', x: 0, z: 1, r: 0.55, t: 8 }, { h: 'violet', x: -1.25, z: 1, r: 0.55, t: 8 },
+      { h: 'gold', x: 0, z: 1, r: 0.55, t: 8 }, { h: 'violet', x: -1.25, z: -1.3, r: 0.55, t: 8 },
       { h: 'green', x: -4, z: -3, r: 0.55, t: 16 }, { h: 'red', x: 5, z: -1.5, r: 0.55, t: 16 }],
     req: [{ k: 'tgt', min: 6 }], bonus: [{ k: 'objcnt', max: 0 }, { k: 'hues', min: 5 }] },
   // 4 - tenere al buio la reliquia
