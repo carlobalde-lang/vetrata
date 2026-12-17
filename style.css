@@ -147,3 +147,8 @@ input:disabled { opacity:.35; }
 #atelier.big .ed-ctl { flex:0 0 min(230px,42vw); } #atelier.big .ed-head, #atelier.big .tabs, #atelier.big .tabp:not([data-p=glass]) { display:none; }
 body.edbig #bottom { display:none !important; }
 #atelier.big .ed-col { overflow:auto; align-items:flex-start; justify-content:flex-start; } #atelier.big #ed { flex:none; margin:auto; } #atelier.big #ed-zoom { position:fixed; top:62px; left:12px; }
+
+#bottom .tbtn { font:inherit; font-size:12px; padding:3px 7px; border-radius:7px; border:1px solid var(--line); background:#1b1715; color:var(--ink); cursor:pointer; }
+#bottom .tbtn:hover:not(:disabled) { border-color:var(--acc); }
+#bottom #time-t { width:52px; font:inherit; font-variant-numeric:tabular-nums; text-align:center; background:#1b1715; color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:3px 4px; }
+#bottom #time-t:focus { outline:none; border-color:var(--acc); }

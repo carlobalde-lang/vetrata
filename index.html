@@ -48,7 +48,7 @@
 </div>
 
 <div id="bottom">
-  <label><span data-i18n="lbl.time">Time</span> <input id="time" type="range" min="0" max="24" step="0.05" value="17"><b id="time-l">17:00</b> <i id="time-lock" hidden title="">🔒</i></label>
+  <label><span data-i18n="lbl.time">Time</span> <input id="time" type="range" min="0" max="24" step="0.05" value="17"><button type="button" class="tbtn" id="t-dec" title="−1 h">−1h</button><input id="time-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="5" value="17:00" aria-label="Time (HH:MM)"><button type="button" class="tbtn" id="t-inc" title="+1 h">+1h</button> <i id="time-lock" hidden title="">🔒</i></label>
   <label><span data-i18n="lbl.az">Direction</span> <input id="az" type="range" min="-70" max="70" step="1" value="0"><b id="az-l">0°</b></label>
   <label class="chk"><input id="rays" type="checkbox" checked> <span data-i18n="lbl.rays">Rays</span></label>
   <label class="chk" data-i18n-title="disp.tip"><input id="disp" type="checkbox" checked> <span data-i18n="lbl.disp">Spectrum ×3</span></label>

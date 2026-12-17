@@ -765,7 +765,14 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 // ---------- UI ----------
 function setHint(s) { const h = $('#hint'); h.textContent = s; h.style.opacity = 1; clearTimeout(setHint.t); setHint.t = setTimeout(() => h.style.opacity = 0, 9000); }
 function toast(s) { const e = $('#toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2200); }
-function updateTimeLabel() { const h = +$('#time').value; const hh = Math.floor(h), mm = Math.round((h - hh) * 60); $('#time-l').textContent = String(hh).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); $('#az-l').textContent = $('#az').value + '°'; }
+function updateTimeLabel() {
+  const h = +$('#time').value; let hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh++; mm = 0; }
+  const tt = $('#time-t'); if (document.activeElement !== tt) tt.value = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  const lk = $('#time').disabled; tt.disabled = lk; $('#t-dec').disabled = lk; $('#t-inc').disabled = lk;
+  $('#az-l').textContent = $('#az').value + '\u00b0';
+}
+function setHour(h) { if (!isFinite(h) || $('#time').disabled) { updateTimeLabel(); return; } h = Math.max(0, Math.min(24, Math.round(h * 60) / 60)); $('#time').value = h; applyTime(h, +$('#az').value); updateTimeLabel(); saveStudioSoon(); }
+function parseHour(v) { v = v.trim().replace(',', '.'); let m = v.match(/^(\d{1,2})\s*[:hH]\s*(\d{1,2})?$/); if (m) return +m[1] + (m[2] ? +m[2] / 60 : 0); return /^\d{1,2}(\.\d+)?$/.test(v) ? +v : NaN; }
 function buildToolbar() {
   const tb = $('#types'); tb.innerHTML = '';
   Object.keys(TYPES).forEach((k, i) => {
@@ -779,6 +786,12 @@ function buildToolbar() {
   });
 }
 $('#time').addEventListener('input', () => { applyTime(+$('#time').value, +$('#az').value); updateTimeLabel(); saveStudioSoon(); });
+$('#t-dec').onclick = () => setHour(+$('#time').value - 1);
+$('#t-inc').onclick = () => setHour(+$('#time').value + 1);
+$('#time-t').addEventListener('keydown', e => { if (e.key === 'Enter') { setHour(parseHour(e.target.value)); e.target.blur(); } else if (e.key === 'Escape') { e.target.blur(); updateTimeLabel(); } e.stopPropagation(); });
+$('#time-t').addEventListener('change', e => setHour(parseHour(e.target.value)));
+$('#time-t').addEventListener('blur', () => updateTimeLabel());
+$('#time-t').addEventListener('focus', e => e.target.select());
 $('#az').addEventListener('input', () => { applyTime(+$('#time').value, +$('#az').value); updateTimeLabel(); saveStudioSoon(); });
 $('#disp').checked = dispGain === 3;
 $('#disp').addEventListener('change', () => { dispGain = $('#disp').checked ? 3 : 1; save.disp = dispGain === 3 ? 3 : 0; persist(); lightDirty = true; });
