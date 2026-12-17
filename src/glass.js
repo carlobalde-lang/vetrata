@@ -4,8 +4,9 @@ export const PALETTE = [
   ['Red', '#c8191f'], ['Orange', '#e8661a'], ['Amber', '#f2a620'], ['Yellow', '#f3d535'],
   ['Green', '#2f9e44'], ['Teal', '#12a594'], ['Sky blue', '#3aa0e0'], ['Blue', '#1c3fae'],
   ['Indigo', '#4a2fa8'], ['Violet', '#8a2bb0'], ['Magenta', '#c2307d'], ['Pink', '#ec7fa0'],
-  ['Clear', '#f4ecd8'], ['Smoke', '#7a6450']
+  ['Clear', '#f4ecd8'], ['Smoke', '#7a6450'], ['Black', '#050505']
 ];
+export const BLACK = 14; // vetro opaco: non lascia passare luce (serve per le zone al buio)
 export const PAL_RGB = PALETTE.map(p => [1, 3, 5].map(i => parseInt(p[1].slice(i, i + 2), 16)));
 export const MASKS = ['arch', 'rose', 'rect'];
 
@@ -23,7 +24,7 @@ export function newDesign(mask) { return { seeds: [], shapes: [], lead: 0.5, mas
 export function preset(name, seedN) {
   const r = rnd(seedN || (Math.random() * 1e9) | 0), d = newDesign('arch'), S = d.seeds;
   const pick = (pool) => pool[(r() * pool.length) | 0];
-  const warm = [0, 1, 2, 3, 10, 11], cool = [4, 5, 6, 7, 8, 9], all = PALETTE.map((_, i) => i);
+  const warm = [0, 1, 2, 3, 10, 11], cool = [4, 5, 6, 7, 8, 9], all = PALETTE.map((_, i) => i).filter(i => i !== BLACK);
   if (name === 'rose') {
     d.mask = 'rose';
     S.push({ x: .5, y: .5, c: 3 });
@@ -187,7 +188,7 @@ function rgb2lab(r, g, b) {
 const PAL_LAB = PAL_RGB.map(c => rgb2lab(c[0], c[1], c[2]));
 function palIndex(L, a, b) {
   let best = 0, bd = 1e9;
-  for (let k = 0; k < PAL_LAB.length; k++) { const p = PAL_LAB[k], dl = L - p[0], da = a - p[1], db = b - p[2], d = dl * dl * 0.5 + da * da + db * db; if (d < bd) { bd = d; best = k; } }
+  for (let k = 0; k < PAL_LAB.length; k++) { if (k === BLACK) continue; const p = PAL_LAB[k], dl = L - p[0], da = a - p[1], db = b - p[2], d = dl * dl * 0.5 + da * da + db * db; if (d < bd) { bd = d; best = k; } }
   return best;
 }
 
